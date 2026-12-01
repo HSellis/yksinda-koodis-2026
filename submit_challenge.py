@@ -26,7 +26,7 @@ def main() -> None:
     solution = (challenge_dir / "solution.py").read_text(encoding="utf-8")
     payload = json.dumps(
         {
-            "challenge_id": challenge_id,
+            "challenge_id": int(challenge_id),
             "answer": answer,
             "solution": solution,
         },
