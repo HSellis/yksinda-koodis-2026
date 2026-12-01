@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 from pathlib import Path
 from urllib.error import HTTPError
@@ -37,12 +38,15 @@ def main() -> None:
         parser.error("challenge_id must be a single folder name")
 
     encoded_id = quote(challenge_id, safe="")
-    for index, resource in enumerate(("input", "statement")):
-        url = f"https://kood.mits.ee/api/{resource}/{encoded_id}"
-        text = fetch_text(url)
-        if index == 0:
-            output_dir.mkdir(exist_ok=True)
-        (output_dir / f"{resource}.txt").write_text(text, encoding="utf-8")
+    input_url = f"https://kood.mits.ee/api/input/{encoded_id}"
+    input_text = fetch_text(input_url)
+    output_dir.mkdir(exist_ok=True)
+    (output_dir / "input.txt").write_text(input_text, encoding="utf-8")
+
+    statement_url = f"https://kood.mits.ee/api/statement/{encoded_id}"
+    statement_response = fetch_text(statement_url)
+    statement_text = json.loads(statement_response)["text"]
+    (output_dir / "statement.md").write_text(statement_text, encoding="utf-8")
 
 
 if __name__ == "__main__":
